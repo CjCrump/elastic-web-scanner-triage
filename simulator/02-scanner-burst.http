@@ -1,0 +1,63 @@
+# Simulated web scanner: 25 failed requests (404) from one IP, sent through the stamp-now pipeline.
+# Run in Kibana Dev Tools after 01-ingest-pipeline.http. Re-run any time to trigger a fresh attack.
+#
+# 203.0.113.50 is from TEST-NET-3, a range reserved for documentation. AbuseIPDB scores it 0,
+# which tests the normal path (case stays Medium).
+# To test the escalation path, find and replace it with an IP that AbuseIPDB scores 50 or higher.
+#
+# Notes:
+# - Data streams only accept the "create" action (append-only).
+# - refresh=true makes the docs searchable immediately. Fine for a demo, not for production ingest.
+# - Each NDJSON line must stay on one line.
+
+POST kibana_sample_data_logs/_bulk?pipeline=stamp-now&refresh=true
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/wp-login.php","message":"GET /wp-login.php 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/.env","message":"GET /.env 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/admin","message":"GET /admin 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/phpmyadmin","message":"GET /phpmyadmin 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/.git/config","message":"GET /.git/config 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/backup.zip","message":"GET /backup.zip 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/config.php","message":"GET /config.php 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/wp-admin","message":"GET /wp-admin 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/server-status","message":"GET /server-status 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/.aws/credentials","message":"GET /.aws/credentials 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/db.sql","message":"GET /db.sql 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/login","message":"GET /login 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/shell.php","message":"GET /shell.php 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/api/v1/users","message":"GET /api/v1/users 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/console","message":"GET /console 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/actuator/env","message":"GET /actuator/env 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/.htpasswd","message":"GET /.htpasswd 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/xmlrpc.php","message":"GET /xmlrpc.php 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/cgi-bin/","message":"GET /cgi-bin/ 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/old","message":"GET /old 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/test.php","message":"GET /test.php 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/vendor/phpunit","message":"GET /vendor/phpunit 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/debug","message":"GET /debug 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/.DS_Store","message":"GET /.DS_Store 404"}
+{"create":{}}
+{"clientip":"203.0.113.50","response":"404","request":"/setup.php","message":"GET /setup.php 404"}

@@ -1,0 +1,18 @@
+# Ingest pipeline: stamp every incoming document with the time Elasticsearch received it.
+# Run once in Kibana Dev Tools. Safe to re-run (PUT overwrites).
+#
+# Why: the simulator's documents must land inside the detection rule's look-back window.
+# Triple braces insert the timestamp without HTML escaping.
+
+PUT _ingest/pipeline/stamp-now
+{
+  "description": "Attack simulator: set @timestamp to the moment the doc arrives",
+  "processors": [
+    {
+      "set": {
+        "field": "@timestamp",
+        "value": "{{{_ingest.timestamp}}}"
+      }
+    }
+  ]
+}

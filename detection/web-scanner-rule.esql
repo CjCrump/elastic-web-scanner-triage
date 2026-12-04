@@ -1,0 +1,26 @@
+// Detection rule: Web scanner: high 404 rate from single IP
+//
+// Type:        ES|QL rule (Elastic Security, Detection rules)
+// Severity:    Medium (reconnaissance, not a breach)
+// Tags:        demo, web, recon
+// Schedule:    every 5 minutes
+// Look-back:   1 extra minute, so windows overlap and late-arriving logs are still evaluated
+// Suppression: by clientip where available, so one scanner produces one alert
+// Actions:     run the "Web scanner triage" workflow (workflow/web-scanner-triage.yaml)
+//
+// Logic: alert on an IP with more than 20 failed requests AND more than 80% of its
+// requests failing inside the window. Count alone is not enough: many users can share
+// one IP behind NAT. A scanner shows a high rate and mostly failures.
+//
+// The rule supplies its own time window, so the query has no @timestamp filter.
+// To test it by hand in Dev Tools, add a two-ended window after FROM:
+//   | WHERE @timestamp > NOW() - 1 hour AND @timestamp <= NOW()
+// (A lower bound alone also matches future-dated events.)
+//
+// TO_DOUBLE matters: integer division would turn 24 / 25 into 0.
+
+FROM kibana_sample_data_logs
+| EVAL is_404 = CASE(response.keyword == "404", 1, 0)
+| STATS total = COUNT(*), fails = SUM(is_404) BY clientip
+| EVAL fail_ratio = TO_DOUBLE(fails) / total
+| WHERE fails > 20 AND fail_ratio > 0.8
