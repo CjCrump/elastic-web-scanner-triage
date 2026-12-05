@@ -1,0 +1,63 @@
+name: Web scanner triage
+description: Enrich web scanner alerts with IP reputation, open a case, notify
+enabled: true
+tags: [demo, web, recon]
+
+triggers:
+  - type: alert
+
+steps:
+  - name: check_ip
+    type: abuseipdb.checkIp
+    connector-id: abuseipdb
+    with:
+      ipAddress: "{{ event.alerts[0].clientip }}"
+
+  - name: create_case
+    type: cases.createCase
+    with:
+      owner: "securitySolution"
+      title: "Web scanner: {{ event.alerts[0].clientip }}"
+      description: "Auto-created by Web scanner triage. Rule: {{ event.rule.name }}. IP {{ steps.check_ip.output.ipAddress }}, AbuseIPDB score {{ steps.check_ip.output.abuseConfidenceScore }}, reports {{ steps.check_ip.output.totalReports }}, ISP {{ steps.check_ip.output.isp | default: 'unknown' }} ({{ steps.check_ip.output.countryCode | default: 'n/a' }})."
+      severity: medium
+      tags: ["auto-triage", "web-scanner"]
+
+  - name: attach_alert
+    type: cases.addAlerts
+    with:
+      case_id: "{{ steps.create_case.output.case.id }}"
+      alerts:
+        - alertId: "{{ event.alerts[0]._id }}"
+          index: "{{ event.alerts[0]._index }}"
+          rule:
+            id: "{{ event.rule.id }}"
+            name: "{{ event.rule.name }}"
+
+  - name: escalate_if_known_bad
+    type: if
+    condition: "steps.check_ip.output.abuseConfidenceScore >= 50"
+    steps:
+      - name: raise_severity
+        type: cases.updateCase
+        with:
+          case_id: "{{ steps.create_case.output.case.id }}"
+          updates:
+            severity: high
+      - name: tag_known_bad
+        type: cases.addTags
+        with:
+          case_id: "{{ steps.create_case.output.case.id }}"
+          tags: ["known-bad"]
+  - name: notify_email
+    type: email
+    connector-id: Elastic-Cloud-SMTP
+    with:
+      to: ["<your-email>"]
+      subject: "[Web scanner] {{ event.alerts[0].clientip }} | AbuseIPDB score {{ steps.check_ip.output.abuseConfidenceScore }}"
+      message: |
+        Detection: {{ event.rule.name }}
+        Source IP: {{ event.alerts[0].clientip }}
+        AbuseIPDB score: {{ steps.check_ip.output.abuseConfidenceScore }} ({{ steps.check_ip.output.totalReports }} reports)
+        ISP: {{ steps.check_ip.output.isp | default: 'unknown' }} ({{ steps.check_ip.output.countryCode | default: 'n/a' }})
+        Case ID: {{ steps.create_case.output.case.id }}
+        Score 50 or higher means the case was escalated to High.
